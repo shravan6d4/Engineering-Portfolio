@@ -9,6 +9,7 @@ const links = [
   { href: "/robot-arm", label: "Robot Arm" },
   { href: "/v6-engine", label: "V6 Engine" },
   { href: "/fusion-paper", label: "Fusion Paper" },
+  { href: "/minimotors-fea", label: "Motor FEA" },
   { href: "/about", label: "About" },
 ];
 

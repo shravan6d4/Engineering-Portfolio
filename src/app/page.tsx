@@ -60,6 +60,19 @@ const projects = [
     coverWidth: 1000,
     coverHeight: 1294,
   },
+  {
+    href: "/minimotors-fea",
+    tag: "Project 04",
+    title: "Mini Motors Casing FEA",
+    blurb:
+      "Ansys structural analysis of a solid rocket motor casing at the MEOP from my MATLAB ballistics sim, checked against a Lamé thick-wall hand calc. Solo project under the GTXR Mini Motors program.",
+    stats: ["Within 2% of hand calc", "Safety factor 8.2", "GTXR Mini Motors"],
+    cover: "/media/minimotors-fea/wedge_stress_joint.png",
+    coverAlt:
+      "Von Mises stress plot of the casing wedge at the forward closure joint",
+    coverWidth: 659,
+    coverHeight: 492,
+  },
 ];
 
 export default function Home() {
