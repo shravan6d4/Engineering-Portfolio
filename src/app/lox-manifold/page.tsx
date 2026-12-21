@@ -123,7 +123,7 @@ export default function LoxManifoldPage() {
             className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-accent/10 blur-3xl"
           />
           <p className="font-mono text-xs uppercase tracking-widest text-accent">
-            Project 01 &middot; October 2026 &middot; YJSP Propulsion
+            Project 02 &middot; October 2026 &middot; YJSP Propulsion
           </p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
             Vespula LOx Manifold CFD

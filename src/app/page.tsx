@@ -9,8 +9,21 @@ export const metadata: Metadata = {
 
 const projects = [
   {
-    href: "/lox-manifold",
+    href: "/minimotors-fea",
     tag: "Project 01",
+    title: "Mini Motors Casing FEA",
+    blurb:
+      "Ansys structural analysis of a solid rocket motor casing at the MEOP from my MATLAB ballistics sim, checked against a Lamé thick-wall hand calc. Solo project under the GTXR Mini Motors program.",
+    stats: ["Within 2% of hand calc", "Safety factor 8.2", "GTXR Mini Motors"],
+    cover: "/media/minimotors-fea/wedge_stress_joint.png",
+    coverAlt:
+      "Von Mises stress plot of the casing wedge at the forward closure joint",
+    coverWidth: 659,
+    coverHeight: 492,
+  },
+  {
+    href: "/lox-manifold",
+    tag: "Project 02",
     title: "Vespula LOx Manifold CFD",
     blurb:
       "Steady RANS in STAR-CCM+ of how evenly one LOx manifold feeds 17 swirl elements. Every element lands within 2% of the average, checked against hand calcs.",
@@ -23,7 +36,7 @@ const projects = [
   },
   {
     href: "/robot-arm",
-    tag: "Project 02",
+    tag: "Project 03",
     title: "5-DOF Autonomous Robotic Arm",
     blurb:
       "SolidWorks into Simscape Multibody, OpenCV detection, and closed-loop servo control. 100% ground pick success on real hardware.",
@@ -36,7 +49,7 @@ const projects = [
   },
   {
     href: "/v6-engine",
-    tag: "Project 03",
+    tag: "Project 04",
     title: "Mitsubishi 6G72 V6 CAD Assembly",
     blurb:
       "A full V6 SOHC engine reverse engineered in SolidWorks from part drawings. Pistons, crankshaft, camshaft, and a large assembly that all mates together.",
@@ -49,7 +62,7 @@ const projects = [
   },
   {
     href: "/fusion-paper",
-    tag: "Project 04",
+    tag: "Project 05",
     title: "Nuclear Fusion Research Paper",
     blurb:
       "A quantitative look at magnetic and inertial confinement fusion, written with Ryan Kang.",
@@ -59,19 +72,6 @@ const projects = [
       "A page from the fusion paper showing the tokamak magnetic field diagram",
     coverWidth: 1000,
     coverHeight: 1294,
-  },
-  {
-    href: "/minimotors-fea",
-    tag: "Project 04",
-    title: "Mini Motors Casing FEA",
-    blurb:
-      "Ansys structural analysis of a solid rocket motor casing at the MEOP from my MATLAB ballistics sim, checked against a Lamé thick-wall hand calc. Solo project under the GTXR Mini Motors program.",
-    stats: ["Within 2% of hand calc", "Safety factor 8.2", "GTXR Mini Motors"],
-    cover: "/media/minimotors-fea/wedge_stress_joint.png",
-    coverAlt:
-      "Von Mises stress plot of the casing wedge at the forward closure joint",
-    coverWidth: 659,
-    coverHeight: 492,
   },
 ];
 
