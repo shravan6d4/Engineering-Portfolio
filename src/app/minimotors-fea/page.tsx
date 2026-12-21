@@ -7,6 +7,7 @@ import Glance from "@/components/Glance";
 import Gallery from "@/components/Gallery";
 import Reveal from "@/components/Reveal";
 import SectionNav from "@/components/SectionNav";
+import TeX from "@/components/TeX";
 
 export const metadata: Metadata = {
   title: "Mini Motors Casing FEA | Shravan Kumar",
@@ -259,6 +260,7 @@ export default function MiniMotorsFeaPage() {
               </tbody>
             </table>
           </div>
+          <HandCalc />
         </section>
       </Reveal>
 
@@ -313,6 +315,88 @@ export default function MiniMotorsFeaPage() {
         </section>
       </Reveal>
     </div>
+  );
+}
+
+const handCalcSteps: { title: string; note?: string; math: string[] }[] = [
+  {
+    title: "Geometry and load",
+    note: "3.5 in ID and 0.25 in wall give the inner and outer radii. The load is the gauge pressure.",
+    math: [
+      String.raw`r_i = 1.75\ \text{in}, \quad r_o = 2.00\ \text{in}, \quad p = 572.4\ \text{psi}`,
+      String.raw`r_o^2 - r_i^2 = 4.000 - 3.0625 = 0.9375\ \text{in}^2`,
+    ],
+  },
+  {
+    title: "Hoop stress",
+    math: [
+      String.raw`\sigma_\theta(r) = \frac{p\,r_i^2}{r_o^2 - r_i^2}\left(1 + \frac{r_o^2}{r^2}\right)`,
+      String.raw`\sigma_{\theta,i} = p\,\frac{r_o^2 + r_i^2}{r_o^2 - r_i^2} = 572.4 \cdot \frac{7.0625}{0.9375} = 4{,}312\ \text{psi}`,
+      String.raw`\sigma_{\theta,o} = \frac{2\,p\,r_i^2}{r_o^2 - r_i^2} = \frac{2 \cdot 572.4 \cdot 3.0625}{0.9375} = 3{,}740\ \text{psi}`,
+    ],
+  },
+  {
+    title: "Radial stress",
+    note: "Equal to the pressure on the inside, zero on the free outer surface.",
+    math: [
+      String.raw`\sigma_r(r) = \frac{p\,r_i^2}{r_o^2 - r_i^2}\left(1 - \frac{r_o^2}{r^2}\right)`,
+      String.raw`\sigma_{r,i} = -p = -572.4\ \text{psi}, \qquad \sigma_{r,o} = 0`,
+    ],
+  },
+  {
+    title: "Axial stress (closed ends)",
+    note: "Pressure on the closures pulls the casing along its length, uniform through the wall.",
+    math: [
+      String.raw`\sigma_z = \frac{p\,r_i^2}{r_o^2 - r_i^2} = \frac{572.4 \cdot 3.0625}{0.9375} = 1{,}870\ \text{psi}`,
+    ],
+  },
+  {
+    title: "Von Mises stress",
+    math: [
+      String.raw`\sigma_{vm} = \sqrt{\tfrac{1}{2}\left[(\sigma_\theta - \sigma_r)^2 + (\sigma_r - \sigma_z)^2 + (\sigma_z - \sigma_\theta)^2\right]}`,
+      String.raw`\sigma_{vm,i} = \sqrt{\tfrac{1}{2}\left[(4{,}884)^2 + (-2{,}442)^2 + (-2{,}442)^2\right]} = 4{,}230\ \text{psi}`,
+      String.raw`\sigma_{vm,o} = \sqrt{\tfrac{1}{2}\left[(3{,}740)^2 + (-1{,}870)^2 + (-1{,}870)^2\right]} \approx 3{,}240\ \text{psi}`,
+    ],
+  },
+  {
+    title: "Safety factor",
+    note: "Against the highest wall stress from the FEA, at the inner surface.",
+    math: [
+      String.raw`SF = \frac{\sigma_y}{\sigma_{vm,\max}} = \frac{35{,}000}{4{,}274} = 8.2`,
+    ],
+  },
+];
+
+function HandCalc() {
+  return (
+    <details className="group mt-6 rounded-lg border border-border bg-surface/40">
+      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-mono text-xs uppercase tracking-widest text-accent">
+        Walk through the hand calc
+        <span aria-hidden className="text-muted transition-transform group-open:rotate-90">
+          &rarr;
+        </span>
+      </summary>
+      <ol className="space-y-6 border-t border-border px-4 py-5 sm:px-6">
+        {handCalcSteps.map((step, i) => (
+          <li key={step.title}>
+            <p className="text-sm font-semibold text-foreground">
+              <span className="mr-2 font-mono text-xs text-accent">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              {step.title}
+            </p>
+            {step.note && <p className="mt-1 text-sm text-muted">{step.note}</p>}
+            <div className="mt-2 space-y-1">
+              {step.math.map((m) => (
+                <TeX key={m} block>
+                  {m}
+                </TeX>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }
 
