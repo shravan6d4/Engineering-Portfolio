@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Cube, ChartBar, Calculator, Lightbulb, GridFour } from "@phosphor-icons/react/dist/ssr";
+import { Cube, ChartBar, Calculator, Lightbulb, GridFour, Fire } from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react/dist/lib/types";
 import StatCallout from "@/components/StatCallout";
 import Glance from "@/components/Glance";
@@ -8,6 +8,7 @@ import Gallery from "@/components/Gallery";
 import Reveal from "@/components/Reveal";
 import SectionNav from "@/components/SectionNav";
 import TeX from "@/components/TeX";
+import ChamberPressureChart from "@/components/ChamberPressureChart";
 
 export const metadata: Metadata = {
   title: "Mini Motors Casing FEA | Shravan Kumar",
@@ -99,12 +100,62 @@ const gallery = [
   },
 ];
 
+const simInputs = [
+  { label: "Propellant", value: "Oxamide, empirical constants" },
+  { label: "c*", value: "4,985 ft/s" },
+  { label: "Burn rate a, n", value: "0.0385, 0.233" },
+  { label: "Density", value: "0.0018 slug/in³" },
+  { label: "Grains", value: "9 × 6 in long" },
+  { label: "Grain OD / core", value: "3.239 in / 1.8 in" },
+  { label: "Throat diameter", value: "1.2 in" },
+  { label: "Time step", value: "1 ms" },
+];
+
+const simSteps: { title: string; note: string; math?: string[] }[] = [
+  {
+    title: "Burn area",
+    note: "Each grain burns on its core and both ends, so the burning surface is the core cylinder plus two annular faces, times nine grains.",
+    math: [
+      String.raw`A_b = N\left[\pi\, d\, L + 2\cdot\frac{\pi}{4}\left(D^2 - d^2\right)\right]`,
+    ],
+  },
+  {
+    title: "Kn",
+    note: "The ratio of burning area to throat area sets the pressure.",
+    math: [String.raw`K_n = \frac{A_b}{A_t}, \qquad A_t = \frac{\pi}{4}\,(1.2)^2 = 1.131\ \text{in}^2`],
+  },
+  {
+    title: "Chamber pressure",
+    note: "Gas made by the burning propellant has to equal gas leaving through the throat. With the burn rate law r = aPⁿ, that balance solves directly for pressure.",
+    math: [
+      String.raw`\rho\, A_b\, a P_c^{\,n} = \frac{P_c A_t}{c^*} \;\;\Rightarrow\;\; P_c = \left(K_n\, \rho\, a\, c^*\right)^{\frac{1}{1-n}}`,
+    ],
+  },
+  {
+    title: "Regress the grain",
+    note: "Over each time step the core opens up and each grain gets shorter, both at twice the burn rate since two surfaces recede.",
+    math: [
+      String.raw`r = a P_c^{\,n}, \qquad d \leftarrow d + 2\,r\,\Delta t, \qquad L \leftarrow L - 2\,r\,\Delta t`,
+    ],
+  },
+  {
+    title: "Take the peak",
+    note: "The loop runs until the core reaches the grain OD, 4.26 s of burn. Kn climbs from 361 to 385 as the core grows, then falls to 369 as the grains get shorter and the end faces shrink, and pressure follows it. The peak is the MEOP. Taking off ambient gives the gauge pressure the casing wall carries.",
+    math: [
+      String.raw`\text{MEOP} = \max_t P_c = 586.8\ \text{psi} \ \text{ at } t = 2.37\ \text{s}`,
+      String.raw`p = 586.8 - 14.44 = 572.4\ \text{psig}`,
+    ],
+  },
+];
+
 const openItems = [
   "Add the pins and pin rings with contact, and refine the mesh around the holes, to get a design number at the closure joint.",
-  "Run a thermal-structural case, since the casing heats up during the burn and 6061-T6 loses strength as it gets hot.",
+  "Run a thermal-structural case, since the casing heats up during the burn and 6061-T6 loses strength as it gets hot. The sim already exports Bartz heat transfer coefficients and recovery temperatures along the nozzle for this.",
+  "Swap the static load for the full pressure-time curve the sim exports, in a transient structural run.",
 ];
 
 const pageSections = [
+  { id: "ballistics", label: "Ballistics sim" },
   { id: "model", label: "The model" },
   { id: "validation", label: "Hand-calc check" },
   { id: "joint", label: "Closure joint" },
@@ -180,10 +231,64 @@ export default function MiniMotorsFeaPage() {
 
       <Glance items={glance} />
 
+      {/* Ballistics sim */}
+      <Reveal>
+        <section id="ballistics" className="mt-16">
+          <SectionLabel n="01" title="Where 586.8 psi comes from" Icon={Fire} />
+          <p className={lead}>
+            I wrote a ballistics sim in MATLAB that steps the grain burn
+            forward 1 ms at a time. The highest chamber pressure it reaches is
+            the MEOP I loaded the casing with.
+          </p>
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start">
+            <div className="overflow-hidden rounded-lg border border-border">
+              <table className="w-full text-sm">
+                <tbody>
+                  {simInputs.map((s, i) => (
+                    <tr
+                      key={s.label}
+                      className={i % 2 === 0 ? "bg-surface/40" : "bg-surface/10"}
+                    >
+                      <td className="px-4 py-2.5 align-top text-muted">{s.label}</td>
+                      <td className="px-4 py-2.5 text-right font-mono text-foreground">
+                        {s.value}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ChamberPressureChart />
+          </div>
+          <ol className="mt-8 space-y-6">
+            {simSteps.map((step, i) => (
+              <li key={step.title} className="max-w-3xl">
+                <p className="text-sm font-semibold text-foreground">
+                  <span className="mr-2 font-mono text-xs text-accent">
+                    Step {i + 1}
+                  </span>
+                  {step.title}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{step.note}</p>
+                {step.math && (
+                  <div className="mt-2 space-y-1">
+                    {step.math.map((m) => (
+                      <TeX key={m} block>
+                        {m}
+                      </TeX>
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      </Reveal>
+
       {/* Model */}
       <Reveal>
         <section id="model" className="mt-16">
-          <SectionLabel n="01" title="One sixteenth of the motor" Icon={Cube} />
+          <SectionLabel n="02" title="One sixteenth of the motor" Icon={Cube} />
           <p className={lead}>
             The closure is pinned through 16 holes, so I modeled a 22.5° wedge
             holding one hole, with frictionless supports on the cut faces.
@@ -229,7 +334,7 @@ export default function MiniMotorsFeaPage() {
       {/* Validation */}
       <Reveal>
         <section id="validation" className="mt-16">
-          <SectionLabel n="02" title="Hand calc agrees within 2%" Icon={Calculator} />
+          <SectionLabel n="03" title="Hand calc agrees within 2%" Icon={Calculator} />
           <p className={lead}>
             Away from the ends the casing is just a tube, so I checked von
             Mises stress there against Lamé&apos;s thick-wall equations with
@@ -267,7 +372,7 @@ export default function MiniMotorsFeaPage() {
       {/* Joint */}
       <Reveal>
         <section id="joint" className="mt-16">
-          <SectionLabel n="03" title="Stress peaks at the closure joint" Icon={ChartBar} />
+          <SectionLabel n="04" title="Stress peaks at the closure joint" Icon={ChartBar} />
           <p className={lead}>
             About 5,500 lbf of pressure thrust on the closure passes into the
             casing at the joint. The pins were not modeled, so this plot is
@@ -291,7 +396,7 @@ export default function MiniMotorsFeaPage() {
       {/* Gallery */}
       <Reveal>
         <section id="gallery" className="mt-16">
-          <SectionLabel n="04" title="Mesh and results" Icon={GridFour} />
+          <SectionLabel n="05" title="Mesh and results" Icon={GridFour} />
           <div className="mt-6">
             <Gallery images={gallery} />
           </div>
@@ -301,7 +406,7 @@ export default function MiniMotorsFeaPage() {
       {/* Open items */}
       <Reveal>
         <section id="limits" className="mt-16 max-w-2xl">
-          <SectionLabel n="05" title="What would tighten these results" Icon={Lightbulb} />
+          <SectionLabel n="06" title="What would tighten these results" Icon={Lightbulb} />
           <ul className="mt-4 space-y-2 text-sm leading-relaxed text-muted">
             {openItems.map((item) => (
               <li key={item} className="flex gap-2">
