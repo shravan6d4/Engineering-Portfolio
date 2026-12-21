@@ -47,3 +47,6 @@ next-env.d.ts
 # it just produces a recurring uncommitted diff
 /AGENTS.md
 /CLAUDE.md
+
+# scratch drafts, not part of the site
+/linkedin-post-draft.md
