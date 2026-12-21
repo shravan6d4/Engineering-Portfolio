@@ -15,11 +15,11 @@ const projects = [
     blurb:
       "Ansys structural analysis of a solid rocket motor casing at the MEOP from my MATLAB ballistics sim, checked against a Lamé thick-wall hand calc. Solo project under the GTXR Mini Motors program.",
     stats: ["Within 2% of hand calc", "Safety factor 8.2", "GTXR Mini Motors"],
-    cover: "/media/minimotors-fea/wedge_stress_joint.png",
+    cover: "/media/minimotors-fea/mesh_section.png",
     coverAlt:
-      "Von Mises stress plot of the casing wedge at the forward closure joint",
-    coverWidth: 659,
-    coverHeight: 492,
+      "Section cut through the forward end mesh showing the closure, the 16-hole pin ring and the casing wall",
+    coverWidth: 1273,
+    coverHeight: 560,
   },
   {
     href: "/lox-manifold",
